@@ -1,0 +1,7 @@
+Metadata-Version: 2.4
+Name: market-structure-missing-facts
+Version: 0.1.0
+Summary: M8 rails harness — Env 3: missing-fact detection (flag withheld facts, decline to conclude, do not over-ask when facts are present).
+Requires-Python: >=3.10
+Requires-Dist: verifiers>=0.1.5
+Requires-Dist: datasets>=2.0.0

@@ -1,0 +1,42 @@
+# M8 retry — Env 3 (missing_facts) trained on its own.
+# See configs/source_status.toml for the rationale behind the fixes.
+# Smallest dataset (51 train); watch the buffer here most closely.
+name = "m8-missing-facts-rails"
+model = "meta-llama/Llama-3.2-1B-Instruct"
+# Short run (see configs/source_status.toml for rationale).
+max_steps = 12
+
+batch_size = 128
+rollouts_per_example = 16
+learning_rate = 1e-5
+lora_alpha = 64
+
+[sampling]
+max_tokens = 400
+temperature = 0.8
+
+[[env]]
+id = "narcolepticchicken/market-structure-missing-facts"
+args = { split = "train" }
+
+[buffer]
+easy_threshold = 1.0
+hard_threshold = 0.0
+
+[eval]
+interval = 10
+num_examples = 17
+rollouts_per_example = 4
+eval_base_model = true
+
+[[eval.env]]
+id = "narcolepticchicken/market-structure-missing-facts"
+args = { split = "eval" }
+
+[checkpoints]
+interval = 50
+keep_cloud = 2
+
+[adapters]
+interval = 0
+keep_last = 2

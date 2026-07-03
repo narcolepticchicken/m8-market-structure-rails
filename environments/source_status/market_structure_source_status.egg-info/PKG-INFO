@@ -1,0 +1,7 @@
+Metadata-Version: 2.4
+Name: market-structure-source-status
+Version: 0.1.0
+Summary: M8 rails harness — Env 1: legal-source status classification (bill vs enacted law vs proposed/final rule vs guidance vs enforcement action).
+Requires-Python: >=3.10
+Requires-Dist: verifiers>=0.1.5
+Requires-Dist: datasets>=2.0.0

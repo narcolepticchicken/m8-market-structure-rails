@@ -1,0 +1,49 @@
+# M8 retry — Env 1 (source_status) trained on its own.
+#
+# Fixes vs the failed multi-env run (wlk3wabvh3koskus4oa8iz53, died step 30):
+#  - per-env (one JSON schema) so the 1B is not context-switching -> less gibberish
+#  - a smooth `reward_format` shaping reward -> rollout groups vary -> GRPO has
+#    a gradient instead of zero-advantage filtering
+#  - larger dataset (162 train, was 108)
+#  - lower temperature 0.8 and max_tokens 400 -> less rambling/gibberish
+name = "m8-source-status-rails"
+model = "meta-llama/Llama-3.2-1B-Instruct"
+# Short run: the first GRPO canary showed eval moved 2.575 -> 2.944 in 10 steps,
+# then the gradient dried up and the buffer drained by step 19. max_steps=12
+# completes cleanly before that and saves the adapter at the working peak.
+max_steps = 12
+
+batch_size = 128
+rollouts_per_example = 16
+learning_rate = 1e-5
+lora_alpha = 64
+
+[sampling]
+max_tokens = 400
+temperature = 0.8
+
+[[env]]
+id = "narcolepticchicken/market-structure-source-status"
+args = { split = "train" }
+
+[buffer]
+easy_threshold = 1.0
+hard_threshold = 0.0
+
+[eval]
+interval = 10
+num_examples = 40
+rollouts_per_example = 4
+eval_base_model = true
+
+[[eval.env]]
+id = "narcolepticchicken/market-structure-source-status"
+args = { split = "eval" }
+
+[checkpoints]
+interval = 50
+keep_cloud = 2
+
+[adapters]
+interval = 0
+keep_last = 2

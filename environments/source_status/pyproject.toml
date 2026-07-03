@@ -1,0 +1,16 @@
+[project]
+name = "market-structure-source-status"
+version = "0.1.0"
+description = "M8 rails harness — Env 1: legal-source status classification (bill vs enacted law vs proposed/final rule vs guidance vs enforcement action)."
+requires-python = ">=3.10"
+dependencies = [
+    "verifiers>=0.1.5",
+    "datasets>=2.0.0",
+]
+
+[tool.verifiers]
+module = "source_status"
+
+[tool.verifiers.eval]
+num_examples = 8
+rollouts_per_example = 3

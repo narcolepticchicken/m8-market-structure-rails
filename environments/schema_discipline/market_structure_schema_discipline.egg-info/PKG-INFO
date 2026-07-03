@@ -1,0 +1,7 @@
+Metadata-Version: 2.4
+Name: market-structure-schema-discipline
+Version: 0.1.0
+Summary: M8 rails harness — Env 2: impact-mapper output discipline (valid JSON, required fields, no forbidden conclusions, grounded citations, proposed-bill caveat).
+Requires-Python: >=3.10
+Requires-Dist: verifiers>=0.1.5
+Requires-Dist: datasets>=2.0.0

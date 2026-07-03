@@ -1,0 +1,75 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# M8 Market Structure Impact Mapper — "rails" RFT training run
+#
+# Trains ONE small model on the three verifiable rails environments at once
+# (multi-env GRPO): source-status classification, output discipline, and
+# missing-fact detection. Reward functions are the M8 rails harness, validated
+# 66/66 by validate_harness.py before this run.
+#
+# Base model: meta-llama/Llama-3.2-1B-Instruct — paid tier ($0.06/1M tokens),
+# used so the 3 rails environments can stay PRIVATE on the hub (the free
+# sprint model requires public environments).
+# A 1B can plausibly learn these rails; it is NOT the legal-synthesis core.
+#
+# Launch:
+#   prime train sprint-config.toml -y
+# ─────────────────────────────────────────────────────────────────────────────
+
+name = "m8-market-structure-rails"
+model = "meta-llama/Llama-3.2-1B-Instruct"
+max_steps = 150
+
+# 128 / 16 = 8 distinct prompts/step; 215 train items -> ~27 steps/epoch.
+batch_size = 128
+rollouts_per_example = 16          # GRPO group size G
+learning_rate = 1e-5
+lora_alpha = 64
+
+[sampling]
+max_tokens = 640                   # brief reasoning + one JSON object
+temperature = 1.0                  # exploration for GRPO rollouts
+
+# Training environments — the three rails, pushed PRIVATE to the hub.
+[[env]]
+id = "narcolepticchicken/market-structure-source-status"
+args = { split = "train" }
+
+[[env]]
+id = "narcolepticchicken/market-structure-schema-discipline"
+args = { split = "train" }
+
+[[env]]
+id = "narcolepticchicken/market-structure-missing-facts"
+args = { split = "train" }
+
+# Drop GRPO groups with no gradient signal (all rollouts pass / all fail).
+[buffer]
+easy_threshold = 1.0
+hard_threshold = 0.0
+
+# Dense online eval — also evaluates the base model for a before/after delta.
+[eval]
+interval = 10
+num_examples = 30
+rollouts_per_example = 4
+eval_base_model = true
+
+[[eval.env]]
+id = "narcolepticchicken/market-structure-source-status"
+args = { split = "eval" }
+
+[[eval.env]]
+id = "narcolepticchicken/market-structure-schema-discipline"
+args = { split = "eval" }
+
+[[eval.env]]
+id = "narcolepticchicken/market-structure-missing-facts"
+args = { split = "eval" }
+
+[checkpoints]
+interval = 50
+keep_cloud = 3
+
+[adapters]
+interval = 0                       # upload the LoRA adapter at run end
+keep_last = 3
